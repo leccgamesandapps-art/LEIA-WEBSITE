@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LEIA — Docs</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="dark">
+  <header class="topbar">
+    <div class="logo"><a href="index.html"><span class="logo-mark">LEIA</span></a></div>
+    <nav class="nav">
+      <a href="chat.html">Chat</a>
+      <a href="account.html">Account</a>
+    </nav>
+  </header>
+
+  <main class="docs-page">
+    <aside class="docs-nav">
+      <a href="#MAIN">Main</a>
+      <a href="#ABOUT">About</a>
+      <a href="#TERMS?=Web&Use">Terms (Web & Use)</a>
+      <a href="#POLICY?=Web&Use">Policy (Web & Use)</a>
+      <a href="#TERMS?=AI">Terms (AI)</a>
+      <a href="#POLICY?=AI">Policy (AI)</a>
+      <a href="#CONNETORS?=Setup">Connectors Setup</a>
+      <a href="#CONNETORS?=Manage">Connectors Manage</a>
+      <a href="#CONNETORS?=HowToUse">Connectors HowToUse</a>
+      <a href="#APIKeys?=Setup">API Keys Setup</a>
+      <a href="#APIKeys?=Manage">API Keys Manage</a>
+      <a href="#APIKeys?=HowToUse">API Keys HowToUse</a>
+    </aside>
+
+    <article class="docs-content" id="docs-content">
+      <section id="doc-MAIN" class="doc-section">
+        <h1>LEIA Documentation</h1>
+        <p>Welcome to the official docs for LEIA — Website Library + AI Library platform.</p>
+        <p>Use the sidebar to navigate Terms, Policies, Connectors and API Keys guides.</p>
+      </section>
+
+      <section id="doc-ABOUT" class="doc-section hidden">
+        <h1>About LEIA</h1>
+        <p>LEIA is an independent AI platform with its own Brain Core and API Key system.</p>
+        <p>It does not rely on external AI provider keys for the core reasoning engine.</p>
+        <p>Three personalities: LEXUS (Professional Bot), MARK (Calm & Nice Male), SUSIE (Shy & Talkative Female).</p>
+        <p>Coding, website building and Android projects are unlimited. Media generation (images, video, music) consumes credits.</p>
+      </section>
+
+      <section id="doc-TERMS-Web" class="doc-section hidden">
+        <h1>Terms of Use — Website</h1>
+        <p>By using LEIA you agree to the platform rules, fair use, and that you will not abuse the free tier or attempt to reverse-engineer the core.</p>
+      </section>
+
+      <section id="doc-POLICY-Web" class="doc-section hidden">
+        <h1>Privacy Policy — Website</h1>
+        <p>We store minimal account data. Chat history stays local or encrypted. No selling of personal data.</p>
+      </section>
+
+      <section id="doc-TERMS-AI" class="doc-section hidden">
+        <h1>Terms — AI Usage</h1>
+        <p>AI Core follows restrictions, platform policy, and will refuse harmful requests. Building code/websites is unrestricted within legal bounds.</p>
+      </section>
+
+      <section id="doc-POLICY-AI" class="doc-section hidden">
+        <h1>AI Policy</h1>
+        <p>The Brain Core is designed to be helpful, truthful, and safe. Credits apply only to generative media. Core chat and coding remain available on Free.</p>
+      </section>
+
+      <section id="doc-CONNETORS-Setup" class="doc-section hidden">
+        <h1>Connectors — Setup</h1>
+        <p>Go to Connectors page → Create. Follow the provider auth flow.</p>
+      </section>
+      <section id="doc-CONNETORS-Manage" class="doc-section hidden">
+        <h1>Connectors — Manage</h1>
+        <p>Edit, view or delete existing connectors from the Connectors page.</p>
+      </section>
+      <section id="doc-CONNETORS-HowToUse" class="doc-section hidden">
+        <h1>Connectors — How To Use</h1>
+        <p>Once connected, the AI Core can call them during chats when relevant.</p>
+      </section>
+
+      <section id="doc-APIKeys-Setup" class="doc-section hidden">
+        <h1>API Keys — Setup</h1>
+        <p>Create your own LEIA API key from the API Keys page. Use it to call the LEIA Brain Core from external apps.</p>
+      </section>
+      <section id="doc-APIKeys-Manage" class="doc-section hidden">
+        <h1>API Keys — Manage</h1>
+        <p>Rotate, revoke or view usage of your keys.</p>
+      </section>
+      <section id="doc-APIKeys-HowToUse" class="doc-section hidden">
+        <h1>API Keys — How To Use</h1>
+        <p>Send requests to the LEIA endpoint with your key. Documentation and SDKs coming soon.</p>
+      </section>
+    </article>
+  </main>
+
+  <script>
+    function showDoc() {
+      const hash = (location.hash || '#MAIN').replace('#', '');
+      document.querySelectorAll('.doc-section').forEach(s => s.classList.add('hidden'));
+
+      let id = 'doc-MAIN';
+      if (hash === 'ABOUT') id = 'doc-ABOUT';
+      else if (hash.startsWith('TERMS?=Web')) id = 'doc-TERMS-Web';
+      else if (hash.startsWith('POLICY?=Web')) id = 'doc-POLICY-Web';
+      else if (hash.startsWith('TERMS?=AI')) id = 'doc-TERMS-AI';
+      else if (hash.startsWith('POLICY?=AI')) id = 'doc-POLICY-AI';
+      else if (hash.startsWith('CONNETORS?=Setup')) id = 'doc-CONNETORS-Setup';
+      else if (hash.startsWith('CONNETORS?=Manage')) id = 'doc-CONNETORS-Manage';
+      else if (hash.startsWith('CONNETORS?=HowToUse')) id = 'doc-CONNETORS-HowToUse';
+      else if (hash.startsWith('APIKeys?=Setup')) id = 'doc-APIKeys-Setup';
+      else if (hash.startsWith('APIKeys?=Manage')) id = 'doc-APIKeys-Manage';
+      else if (hash.startsWith('APIKeys?=HowToUse')) id = 'doc-APIKeys-HowToUse';
+
+      document.getElementById(id)?.classList.remove('hidden');
+    }
+    window.addEventListener('hashchange', showDoc);
+    showDoc();
+  </script>
+</body>
+</html>
