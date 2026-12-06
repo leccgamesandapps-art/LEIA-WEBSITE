@@ -5,6 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>LEIA — Chat</title>
   <link rel="stylesheet" href="css/style.css">
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 </head>
 <body class="dark chat-layout">
   <aside class="sidebar">
@@ -21,7 +24,7 @@
     <div class="credits-box">
       <span>Credits</span>
       <strong id="credits-display">—</strong>
-      <a href="account.html" class="small">Manage</a>
+      <a href="account.html" class="small">Manage Plan</a>
     </div>
     <nav class="side-nav">
       <a href="account.html">Account</a>
@@ -42,77 +45,103 @@
 
     <div class="messages" id="messages">
       <div class="msg system">
-        <p>Welcome to LEIA Chat. Select an AI and start building or asking.</p>
-        <p class="small">Unlimited: coding, websites, Android, projects. Media generation uses credits.</p>
+        <p>Welcome to LEIA. Select an AI and start building or asking.</p>
+        <p class="small">Coding, websites and Android projects are unlimited. Media generation uses credits.</p>
       </div>
     </div>
 
     <form class="composer" id="composer">
-      <textarea id="input" placeholder="Message LEIA... (build a site, write code, generate image, etc.)" rows="1"></textarea>
+      <textarea id="input" placeholder="Message LEIA..." rows="1"></textarea>
       <button type="submit" class="btn-primary">Send</button>
     </form>
   </main>
 
+  <script src="js/firebase.js"></script>
   <script src="js/characters.js"></script>
   <script src="js/ai-core.js"></script>
-  <script src="js/app.js"></script>
   <script>
     const messagesEl = document.getElementById('messages');
     const inputEl = document.getElementById('input');
     const creditsEl = document.getElementById('credits-display');
     const aiSelect = document.getElementById('ai-select');
 
-    function loadUser() {
-      const u = JSON.parse(localStorage.getItem('leia_user') || '{"username":"guest","plan":"free","credits":50}');
-      creditsEl.textContent = u.credits;
-      return u;
-    }
-    let user = loadUser();
+    let currentUser = null;
+    let currentChatId = 'main';
 
     function addMessage(role, text) {
       const div = document.createElement('div');
       div.className = `msg ${role}`;
-      div.innerHTML = `<div class="msg-content">${text}</div>`;
+      div.innerHTML = `<div class="msg-content">${text.replace(/\n/g, '<br>')}</div>`;
       messagesEl.appendChild(div);
       messagesEl.scrollTop = messagesEl.scrollHeight;
+    }
+
+    async function loadUser() {
+      return new Promise((resolve) => {
+        LEIA_FB.auth.onAuthStateChanged(async (user) => {
+          if (!user) {
+            location.href = 'start.html#SIGN_IN';
+            return;
+          }
+          currentUser = await LEIA_FB.ensureUserDoc(user);
+          creditsEl.textContent = currentUser.credits ?? 50;
+          localStorage.setItem('leia_user', JSON.stringify(currentUser));
+          resolve(currentUser);
+        });
+      });
     }
 
     document.getElementById('composer').addEventListener('submit', async (e) => {
       e.preventDefault();
       const text = inputEl.value.trim();
-      if (!text) return;
+      if (!text || !currentUser) return;
       inputEl.value = '';
       addMessage('user', text);
+
+      try {
+        await LEIA_FB.saveMessage(currentUser.uid, currentChatId, 'user', text, null);
+      } catch (err) { console.warn('Save message failed', err); }
 
       const aiName = aiSelect.value;
       const response = await LEIA_CORE.respond({
         message: text,
         ai: aiName,
-        user,
+        user: currentUser,
         context: { page: 'chat' }
       });
 
       addMessage('assistant', response.text);
 
-      if (response.creditsSpent) {
-        user.credits = Math.max(0, user.credits - response.creditsSpent);
-        localStorage.setItem('leia_user', JSON.stringify(user));
-        creditsEl.textContent = user.credits;
+      try {
+        await LEIA_FB.saveMessage(currentUser.uid, currentChatId, 'assistant', response.text, aiName);
+      } catch (err) { console.warn('Save reply failed', err); }
+
+      if (response.creditsSpent && response.creditsSpent > 0) {
+        const newCredits = Math.max(0, (currentUser.credits || 0) - response.creditsSpent);
+        currentUser.credits = newCredits;
+        creditsEl.textContent = newCredits;
+        localStorage.setItem('leia_user', JSON.stringify(currentUser));
+        try {
+          await LEIA_FB.updateCredits(currentUser.uid, newCredits);
+        } catch (err) { console.warn('Update credits failed', err); }
       }
     });
 
     document.getElementById('btn-new-chat').addEventListener('click', () => {
       location.hash = 'New_Chat';
+      currentChatId = 'chat_' + Date.now();
       messagesEl.innerHTML = '';
       addMessage('system', 'New chat started.');
     });
 
     document.getElementById('btn-config').addEventListener('click', () => {
-      alert('Config panel (stub)');
+      alert('Chat config coming soon.');
     });
     document.getElementById('btn-share').addEventListener('click', () => {
-      alert('Share panel (stub)');
+      alert('Share link feature coming soon.');
     });
+
+    loadUser();
   </script>
 </body>
 </html>

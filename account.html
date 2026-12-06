@@ -5,6 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>LEIA — Account</title>
   <link rel="stylesheet" href="css/style.css">
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 </head>
 <body class="dark">
   <header class="topbar">
@@ -17,45 +20,49 @@
 
   <main class="account-page">
     <aside class="account-nav">
-      <a href="#UserID?=demo_Settings?=Account" data-section="Account">Account</a>
-      <a href="#UserID?=demo_Settings?=Security" data-section="Security">Security</a>
-      <a href="#UserID?=demo_Settings?=Theme" data-section="Theme">Theme</a>
-      <a href="#UserID?=demo_Settings?=Connectors" data-section="Connectors">Connectors</a>
-      <a href="#UserID?=demo_Settings?=APIKeys" data-section="APIKeys">API Keys</a>
-      <a href="#UserID?=demo_AccountDetails?=Profile" data-section="Profile">Profile</a>
+      <a href="#Settings?=Account">Account</a>
+      <a href="#Settings?=Security">Security</a>
+      <a href="#Settings?=Theme">Theme</a>
+      <a href="#Settings?=Connectors">Connectors</a>
+      <a href="#Settings?=APIKeys">API Keys</a>
+      <a href="#AccountDetails?=Profile">Profile</a>
     </aside>
 
-    <section class="account-content" id="account-content">
+    <section class="account-content">
       <div id="sec-Account" class="section">
-        <h1>Account Settings</h1>
-        <p>Plan: <strong id="plan-display">free</strong></p>
-        <p>Credits: <strong id="acc-credits">50</strong></p>
-        <a href="https://whop.com/ledevelopment/" target="_blank" class="btn-primary">Upgrade to Pro (Whop)</a>
+        <h1>Account</h1>
+        <p><strong>Username:</strong> <span id="acc-username">—</span></p>
+        <p><strong>Email:</strong> <span id="acc-email">—</span></p>
+        <p><strong>Plan:</strong> <span id="plan-display">free</span></p>
+        <p><strong>Credits:</strong> <span id="acc-credits">0</span></p>
+        <br>
+        <a href="https://whop.com/ledevelopment/" target="_blank" class="btn-primary">Upgrade to Pro</a>
+        <button id="btn-logout" class="btn-ghost" style="margin-left:0.75rem">Sign Out</button>
       </div>
       <div id="sec-Security" class="section hidden">
         <h1>Security</h1>
-        <p>Password, 2FA, sessions (stubs for now).</p>
+        <p>Password reset and security settings are handled through Firebase.</p>
       </div>
       <div id="sec-Theme" class="section hidden">
         <h1>Theme</h1>
-        <p>Dark mode is default. Light mode coming.</p>
+        <p>Dark mode is the default theme.</p>
       </div>
       <div id="sec-Connectors" class="section hidden">
         <h1>Connectors</h1>
-        <p>Manage connected services. See <a href="connectors.html">Connectors page</a>.</p>
+        <p>Manage integrations on the <a href="connectors.html">Connectors page</a>.</p>
       </div>
       <div id="sec-APIKeys" class="section hidden">
         <h1>API Keys</h1>
-        <p>Own LEIA API keys. See <a href="apikeys.html">API Keys page</a>.</p>
+        <p>Create and manage keys on the <a href="apikeys.html">API Keys page</a>.</p>
       </div>
       <div id="sec-Profile" class="section hidden">
         <h1>Profile</h1>
-        <p>Username, avatar, bio (stub).</p>
+        <p>Username and photo are synced from your authentication provider.</p>
       </div>
     </section>
   </main>
 
-  <script src="js/app.js"></script>
+  <script src="js/firebase.js"></script>
   <script>
     function showSection() {
       const hash = location.hash || '';
@@ -72,9 +79,23 @@
     window.addEventListener('hashchange', showSection);
     showSection();
 
-    const u = JSON.parse(localStorage.getItem('leia_user') || '{"plan":"free","credits":50}');
-    document.getElementById('plan-display').textContent = u.plan;
-    document.getElementById('acc-credits').textContent = u.credits;
+    LEIA_FB.auth.onAuthStateChanged(async (user) => {
+      if (!user) {
+        location.href = 'start.html#SIGN_IN';
+        return;
+      }
+      const profile = await LEIA_FB.ensureUserDoc(user);
+      document.getElementById('acc-username').textContent = profile.username || '—';
+      document.getElementById('acc-email').textContent = profile.email || user.email || '—';
+      document.getElementById('plan-display').textContent = profile.plan || 'free';
+      document.getElementById('acc-credits').textContent = profile.credits ?? 0;
+    });
+
+    document.getElementById('btn-logout')?.addEventListener('click', async () => {
+      await LEIA_FB.auth.signOut();
+      localStorage.removeItem('leia_user');
+      location.href = 'index.html';
+    });
   </script>
 </body>
 </html>
