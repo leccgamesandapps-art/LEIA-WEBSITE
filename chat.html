@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LEIA — Chat</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="dark chat-layout">
+  <aside class="sidebar">
+    <div class="logo small"><a href="index.html">LEIA</a></div>
+    <button class="btn-primary full" id="btn-new-chat">+ New Chat</button>
+    <div class="ai-selector">
+      <label>Active AI</label>
+      <select id="ai-select">
+        <option value="LEXUS">LEXUS (Professional)</option>
+        <option value="MARK">MARK (Calm & Nice)</option>
+        <option value="SUSIE">SUSIE (Shy & Talkative)</option>
+      </select>
+    </div>
+    <div class="credits-box">
+      <span>Credits</span>
+      <strong id="credits-display">—</strong>
+      <a href="account.html" class="small">Manage</a>
+    </div>
+    <nav class="side-nav">
+      <a href="account.html">Account</a>
+      <a href="docs.html#MAIN">Docs</a>
+      <a href="connectors.html">Connectors</a>
+      <a href="apikeys.html">API Keys</a>
+    </nav>
+  </aside>
+
+  <main class="chat-main">
+    <header class="chat-header">
+      <h2 id="chat-title">New Chat</h2>
+      <div class="chat-actions">
+        <button id="btn-config" class="btn-ghost small">Config</button>
+        <button id="btn-share" class="btn-ghost small">Share</button>
+      </div>
+    </header>
+
+    <div class="messages" id="messages">
+      <div class="msg system">
+        <p>Welcome to LEIA Chat. Select an AI and start building or asking.</p>
+        <p class="small">Unlimited: coding, websites, Android, projects. Media generation uses credits.</p>
+      </div>
+    </div>
+
+    <form class="composer" id="composer">
+      <textarea id="input" placeholder="Message LEIA... (build a site, write code, generate image, etc.)" rows="1"></textarea>
+      <button type="submit" class="btn-primary">Send</button>
+    </form>
+  </main>
+
+  <script src="js/characters.js"></script>
+  <script src="js/ai-core.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    const messagesEl = document.getElementById('messages');
+    const inputEl = document.getElementById('input');
+    const creditsEl = document.getElementById('credits-display');
+    const aiSelect = document.getElementById('ai-select');
+
+    function loadUser() {
+      const u = JSON.parse(localStorage.getItem('leia_user') || '{"username":"guest","plan":"free","credits":50}');
+      creditsEl.textContent = u.credits;
+      return u;
+    }
+    let user = loadUser();
+
+    function addMessage(role, text) {
+      const div = document.createElement('div');
+      div.className = `msg ${role}`;
+      div.innerHTML = `<div class="msg-content">${text}</div>`;
+      messagesEl.appendChild(div);
+      messagesEl.scrollTop = messagesEl.scrollHeight;
+    }
+
+    document.getElementById('composer').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const text = inputEl.value.trim();
+      if (!text) return;
+      inputEl.value = '';
+      addMessage('user', text);
+
+      const aiName = aiSelect.value;
+      const response = await LEIA_CORE.respond({
+        message: text,
+        ai: aiName,
+        user,
+        context: { page: 'chat' }
+      });
+
+      addMessage('assistant', response.text);
+
+      if (response.creditsSpent) {
+        user.credits = Math.max(0, user.credits - response.creditsSpent);
+        localStorage.setItem('leia_user', JSON.stringify(user));
+        creditsEl.textContent = user.credits;
+      }
+    });
+
+    document.getElementById('btn-new-chat').addEventListener('click', () => {
+      location.hash = 'New_Chat';
+      messagesEl.innerHTML = '';
+      addMessage('system', 'New chat started.');
+    });
+
+    document.getElementById('btn-config').addEventListener('click', () => {
+      alert('Config panel (stub)');
+    });
+    document.getElementById('btn-share').addEventListener('click', () => {
+      alert('Share panel (stub)');
+    });
+  </script>
+</body>
+</html>
