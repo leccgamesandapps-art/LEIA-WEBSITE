@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LEIA — Connectors</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="dark">
+  <header class="topbar">
+    <div class="logo"><a href="index.html"><span class="logo-mark">LEIA</span></a></div>
+    <nav class="nav">
+      <a href="chat.html">Chat</a>
+      <a href="account.html">Account</a>
+      <a href="apikeys.html">API Keys</a>
+    </nav>
+  </header>
+
+  <main class="page">
+    <h1>Connectors</h1>
+    <p class="muted">Create, edit, view and delete integrations the AI Core can use.</p>
+
+    <div class="action-bar">
+      <a href="#Create" class="btn-primary" id="btn-create">+ Create Connector</a>
+    </div>
+
+    <div id="list-view">
+      <table class="data-table">
+        <thead>
+          <tr><th>Name</th><th>Type</th><th>Status</th><th>Actions</th></tr>
+        </thead>
+        <tbody id="connectors-body">
+          <tr>
+            <td colspan="4" class="muted">No connectors yet. Create one to get started.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div id="create-view" class="hidden">
+      <h2>Create Connector</h2>
+      <form id="form-create">
+        <input type="text" name="name" placeholder="Connector name" required>
+        <select name="type">
+          <option value="github">GitHub</option>
+          <option value="vercel">Vercel</option>
+          <option value="whop">Whop</option>
+          <option value="custom">Custom</option>
+        </select>
+        <button type="submit" class="btn-primary">Create</button>
+        <button type="button" class="btn-ghost" id="btn-cancel-create">Cancel</button>
+      </form>
+    </div>
+  </main>
+
+  <script>
+    const body = document.getElementById('connectors-body');
+    let connectors = JSON.parse(localStorage.getItem('leia_connectors') || '[]');
+
+    function render() {
+      if (connectors.length === 0) {
+        body.innerHTML = '<tr><td colspan="4" class="muted">No connectors yet.</td></tr>';
+        return;
+      }
+      body.innerHTML = connectors.map((c, i) => `
+        <tr>
+          <td>${c.name}</td>
+          <td>${c.type}</td>
+          <td>Active</td>
+          <td>
+            <a href="#Edit" data-i="${i}">Edit</a> ·
+            <a href="#View" data-i="${i}">View</a> ·
+            <a href="#Delete" data-i="${i}" class="danger">Delete</a>
+          </td>
+        </tr>
+      `).join('');
+    }
+    render();
+
+    function showCreate(show) {
+      document.getElementById('list-view').classList.toggle('hidden', show);
+      document.getElementById('create-view').classList.toggle('hidden', !show);
+    }
+
+    document.getElementById('btn-create').addEventListener('click', e => {
+      e.preventDefault();
+      location.hash = 'Create';
+      showCreate(true);
+    });
+    document.getElementById('btn-cancel-create').addEventListener('click', () => {
+      location.hash = '';
+      showCreate(false);
+    });
+
+    document.getElementById('form-create').addEventListener('submit', e => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      connectors.push({ name: fd.get('name'), type: fd.get('type') });
+      localStorage.setItem('leia_connectors', JSON.stringify(connectors));
+      render();
+      showCreate(false);
+      location.hash = '';
+    });
+
+    window.addEventListener('hashchange', () => {
+      if (location.hash === '#Create') showCreate(true);
+      else showCreate(false);
+    });
+  </script>
+</body>
+</html>

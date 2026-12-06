@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LEIA — API Keys</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="dark">
+  <header class="topbar">
+    <div class="logo"><a href="index.html"><span class="logo-mark">LEIA</span></a></div>
+    <nav class="nav">
+      <a href="chat.html">Chat</a>
+      <a href="account.html">Account</a>
+      <a href="connectors.html">Connectors</a>
+    </nav>
+  </header>
+
+  <main class="page">
+    <h1>API Keys</h1>
+    <p class="muted">Own LEIA Brain Core keys. Create, edit, view, delete. Never share your secret key.</p>
+
+    <div class="action-bar">
+      <a href="#Create" class="btn-primary" id="btn-create">+ Create API Key</a>
+    </div>
+
+    <div id="list-view">
+      <table class="data-table">
+        <thead>
+          <tr><th>Name</th><th>Key Prefix</th><th>Created</th><th>Actions</th></tr>
+        </thead>
+        <tbody id="keys-body">
+          <tr><td colspan="4" class="muted">No API keys yet.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div id="create-view" class="hidden">
+      <h2>Create API Key</h2>
+      <form id="form-create">
+        <input type="text" name="name" placeholder="Key name (e.g. My App)" required>
+        <button type="submit" class="btn-primary">Generate</button>
+        <button type="button" class="btn-ghost" id="btn-cancel">Cancel</button>
+      </form>
+      <div id="new-key-display" class="hidden">
+        <p><strong>Copy this key now.</strong> It will not be shown again.</p>
+        <code id="new-key-value"></code>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    let keys = JSON.parse(localStorage.getItem('leia_apikeys') || '[]');
+    const body = document.getElementById('keys-body');
+
+    function render() {
+      if (!keys.length) {
+        body.innerHTML = '<tr><td colspan="4" class="muted">No API keys yet.</td></tr>';
+        return;
+      }
+      body.innerHTML = keys.map((k, i) => `
+        <tr>
+          <td>${k.name}</td>
+          <td><code>${k.prefix}••••••••</code></td>
+          <td>${k.created}</td>
+          <td>
+            <a href="#View">View</a> ·
+            <a href="#Edit">Edit</a> ·
+            <a href="#Delete" class="danger" data-i="${i}">Delete</a>
+          </td>
+        </tr>
+      `).join('');
+    }
+    render();
+
+    function showCreate(show) {
+      document.getElementById('list-view').classList.toggle('hidden', show);
+      document.getElementById('create-view').classList.toggle('hidden', !show);
+      document.getElementById('new-key-display').classList.add('hidden');
+    }
+
+    document.getElementById('btn-create').addEventListener('click', e => {
+      e.preventDefault();
+      location.hash = 'Create';
+      showCreate(true);
+    });
+    document.getElementById('btn-cancel').addEventListener('click', () => {
+      location.hash = '';
+      showCreate(false);
+    });
+
+    document.getElementById('form-create').addEventListener('submit', e => {
+      e.preventDefault();
+      const name = new FormData(e.target).get('name');
+      const full = 'leia_' + Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2);
+      const prefix = full.slice(0, 10);
+      keys.push({ name, prefix, created: new Date().toISOString().slice(0, 10) });
+      localStorage.setItem('leia_apikeys', JSON.stringify(keys));
+      document.getElementById('new-key-value').textContent = full;
+      document.getElementById('new-key-display').classList.remove('hidden');
+      render();
+    });
+
+    window.addEventListener('hashchange', () => {
+      if (location.hash === '#Create') showCreate(true);
+      else showCreate(false);
+    });
+  </script>
+</body>
+</html>
